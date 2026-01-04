@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算机安全技术 - 论述题背诵器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', 'Microsoft YaHei', sans-serif; background-color: #f8fafc; }
+        .keyword-highlight { background-color: #fef08a; color: #854d0e; padding: 1px 4px; border-radius: 4px; font-weight: bold; }
+        .answer-card { line-height: 1.8; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="mb-10 text-center">
+            <div class="inline-block bg-indigo-600 text-white px-5 py-1.5 rounded-full shadow-lg mb-4 text-xs font-black tracking-[0.2em] uppercase">
+                Section V: Essay & Discussion
+            </div>
+            <h1 class="text-4xl font-black text-slate-900 mb-2">🎓 论述题深度攻克系统</h1>
+            <p class="text-slate-500 font-medium">共 18 题 • 逻辑框架训练 • 关键词精准对齐</p>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="bg-white rounded-[2rem] shadow-xl p-6 mb-8 flex flex-wrap items-center justify-between gap-6 border border-slate-200">
+            <div class="flex items-center gap-6 flex-1 min-w-[300px]">
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">训练进度</span>
+                    <div class="flex items-center gap-3">
+                        <span id="progress-val" class="text-xl font-black text-indigo-600">1/18</span>
+                        <div class="w-48 bg-slate-100 h-3 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-700" style="width: 5.5%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <input type="number" id="jump-input" placeholder="题号" class="w-20 px-4 py-2 border-2 border-slate-100 rounded-2xl text-sm outline-none focus:border-indigo-500 transition-all font-bold">
+                <button id="jump-btn" class="bg-slate-900 text-white px-6 py-2 rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-md active:scale-95">快速定位</button>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="bg-white rounded-[3rem] shadow-2xl shadow-slate-200 border border-slate-200 overflow-hidden flex flex-col min-h-[700px]">
+            <div class="p-8 md:p-14 flex-grow flex flex-col">
+                <!-- Question Title -->
+                <div class="mb-10 bg-indigo-50 p-8 rounded-[2rem] border border-indigo-100">
+                    <h2 id="q-title" class="text-2xl md:text-3xl font-black text-slate-800 leading-tight">
+                        <!-- Question Text -->
+                    </h2>
+                </div>
+
+                <!-- Active Input Zone -->
+                <div id="input-zone" class="fade-in flex-grow flex flex-col">
+                    <div class="flex justify-between items-center mb-4 px-2">
+                        <label class="text-xs font-black text-slate-400 uppercase tracking-widest">在此构思你的完整回答：</label>
+                        <span class="text-xs text-indigo-400 font-bold">提示：论述题务必分点阐述 (1, 2, 3...)</span>
+                    </div>
+                    <textarea id="user-input" class="w-full flex-grow p-8 rounded-[2.5rem] bg-slate-50 border-2 border-slate-100 focus:border-indigo-500 focus:bg-white outline-none transition-all text-lg leading-relaxed placeholder:text-slate-300 shadow-inner min-h-[300px]" placeholder="请展开论述...建议先列出核心大项，再进行详细描述。"></textarea>
+                    
+                    <div class="mt-8 flex gap-4">
+                        <button id="submit-btn" class="flex-[2] bg-indigo-600 text-white py-6 rounded-3xl font-black text-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 active:scale-[0.98]">
+                            提交并对齐答案
+                        </button>
+                        <button id="skip-btn" class="flex-1 border-2 border-slate-200 text-slate-400 py-6 rounded-3xl font-black text-lg hover:bg-slate-50 transition-all">
+                            跳过输入
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Deep Comparison Zone -->
+                <div id="compare-zone" class="hidden fade-in space-y-10">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-10">
+                        <div class="flex flex-col">
+                            <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 ml-4">我的回答回顾：</h4>
+                            <div id="user-ans-display" class="p-8 rounded-[2.5rem] bg-slate-50 border border-slate-100 text-slate-600 whitespace-pre-wrap italic leading-relaxed flex-grow min-h-[250px] scrollbar-hide overflow-y-auto max-h-[500px]"></div>
+                        </div>
+                        <div class="flex flex-col">
+                            <h4 class="text-xs font-black text-indigo-500 uppercase tracking-widest mb-4 ml-4">标准参考答案：</h4>
+                            <div id="ref-ans-display" class="answer-card p-8 rounded-[2.5rem] bg-indigo-50 border border-indigo-100 text-slate-800 font-medium leading-relaxed flex-grow min-h-[250px] scrollbar-hide overflow-y-auto max-h-[500px]">
+                                <!-- Answer with highlights -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checklist / Scoring -->
+                    <div class="bg-slate-900 rounded-[2rem] p-8 text-white">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="bg-indigo-500 p-2 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                            </div>
+                            <h4 class="text-lg font-black tracking-tight">论述题得分点自检清单：</h4>
+                        </div>
+                        <div id="keyword-checklist" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Keyword chips go here -->
+                        </div>
+                    </div>
+
+                    <div class="flex gap-5">
+                        <button id="not-yet-btn" class="flex-1 bg-white border-4 border-slate-100 text-slate-400 py-6 rounded-[2rem] font-black text-xl hover:border-red-200 hover:text-red-500 transition-all active:scale-[0.98]">
+                            逻辑不够严密，重来
+                        </button>
+                        <button id="mastered-btn" class="flex-[1.5] bg-indigo-600 text-white py-6 rounded-[2rem] font-black text-2xl hover:bg-indigo-700 transition-all shadow-2xl shadow-indigo-200 active:scale-[0.98]">
+                            掌握核心逻辑，下一题 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 flex justify-between items-center text-slate-400 px-6">
+            <button id="prev-btn" class="flex items-center gap-2 hover:text-indigo-600 disabled:opacity-30 font-black transition-colors group uppercase text-sm tracking-widest">
+                <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg> 上一论点
+            </button>
+            <div class="text-xs font-bold text-slate-300">Tip: 考试时若时间紧迫，先写出清单中的所有大项</div>
+        </div>
+    </div>
+
+    <script>
+        const essayData = [
+            {q: "试述设计分组密码算法应满足的要求。", ans: "设计分组密码算法应满足的要求有：分组长度要足够大，是分组代换字母表中的元素个数足够大，防止明文穷举攻击法奏效；密钥量要足够大，尽可能消除弱密钥并使所有密钥同等，以防止密钥穷举攻击法奏效；由密钥确定置换的算法要足够复杂，充分实现明文与密钥的扩散和混淆，有高的非线性阶数；加密和解密运算简单，易于软件和硬件高速实现；数据扩展；差错传播尽可能得小。", keys: ["分组长度足够大", "密钥量足够大", "防止穷举攻击", "置换算法足够复杂", "扩散和混淆", "高非线性阶数", "运算简单", "数据扩展", "差错传播小"]},
+            {q: "试述状态检测防火墙的优缺点。", ans: "状态检测防火墙优点：具备动态包过滤的所有优点，同时具有更高的安全性，能够抵御利用协议细节进行的攻击；没有打破客户/服务器模型；提供集成的动态包过滤功能；当以动态包过滤模型运行时，速度很快。缺点：由于状态检测引擎采用单线程进程，将对防火墙的性能产生很大影响；没有打破客户/服务器结构会产生不可接受的安全风险，因为黑客可以直接与受保护的服务器建立连接；如果实现方案依赖于操作系统的Inetd守护程序，其并发连接数量将收到严重限制；仅能提供较低水平的安全性，不能用于对专网的保护。", keys: ["安全性更高", "不打破C/S模型", "集成的动态包过滤", "单线程进程影响性能", "黑客直接建立连接风险", "并发连接数量受限", "安全性较低水平"]},
+            {q: "试述口令控制的具体措施有哪些？", ans: "口令的控制措施包括：系统消息（抑制礼貌消息，不显示口令）；限制试探次数（通常3～6次，失败则锁定ID）；口令有效期（定期更换）；双口令系统（联机+敏感操作分设）；最小长度（通常6～8B以上）；封锁用户系统（封锁长期未用ID）；根口令保护（管理员口令、经常更换、不网络传递）；系统生成口令（防止个人偏好）。", keys: ["系统消息抑制", "限制试探次数", "口令有效期", "双口令系统", "最小长度", "封锁用户系统", "根口令保护", "系统生成口令"]},
+            {q: "试述在密码系统中，密钥是如何进行保护、存储和备份的？", ans: "密钥保护：密钥绝不能以明文形式出现。保证密钥安全的基本原则是在有安全保证环境下产生、分配、装入。存储：必须保证密钥的机密性、认证性和完整性，防止泄露和被修改。备份：密钥必须有备份，交给安全人员放在安全地方保管，或将各文件密钥用主密钥加密后封存，更好的解决办法是采用共享密钥协议。", keys: ["不能以明文形式出现", "机密性、认证性和完整性", "防止泄露和修改", "安全人员保管", "主密钥加密封存", "共享密钥协议"]},
+            {q: "试述无线网络面临的安全威胁。", ans: "无线网络面临的安全威胁有：窃听；通信阻断；数据的注入和篡改；中间人攻击；客户端伪装；接入点伪装；匿名攻击；客户端对客户端的攻击；隐匿无线信道；服务区标志符的安全问题；漫游造成的问题。", keys: ["窃听", "通信阻断", "注入和篡改", "中间人攻击", "伪装(客户端/接入点)", "匿名攻击", "漫游问题"]},
+            {q: "试述挑战/响应机制认证的流程。", ans: "流程包括：1.用户在客户端发起认证请求；2.客户端发往服务器；3.服务器返回挑战值；4.用户得到挑战值；5.用户输入令牌（口令产生设备）；6.令牌经算法得出一次性口令并返回；7.用户输入客户端；8.传送到服务器端；9.服务器匹配计算结果并返回认证结果；10.客户端执行后续操作。", keys: ["发起请求", "返回挑战值", "输入令牌", "一次性口令", "匹配计算结果"]},
+            {q: "试述常用分组密码的工作模式及其特点。", ans: "5个常用工作模式：1.电码本模式(ECB)：对排列消息段逐个加密。2.密码分组链接模式(CBC)：不仅依赖对应明文，还依赖以前的所有分组。3.密码反馈模式(CFB)：反馈相继的密码分段作为输入。4.输出反馈模式(OFB)：将基本分组密码的连续输出分组回送。5.计数器模式(CTR)：将计数器从初始值开始计数所得到的值馈送给基础算法。", keys: ["电码本(ECB)", "密码分组链接(CBC)", "密码反馈(CFB)", "输出反馈(OFB)", "计数器(CTR)"]},
+            {q: "DIDS各组成构件及其功能。", ans: "DIDS组成：1.数据采集构件（收集驻留或检测点数据）；2.通信传输构件（传递控制命令和原始数据）；3.入侵检测分析构件（采用算法进行误用/异常分析，产生报警）；4.应急处理构件（按结果做出决策响应）；5.用户管理构件（管理配置、产生报告、提供界面）。", keys: ["数据采集", "通信传输", "入侵检测分析", "应急处理", "用户管理"]},
+            {q: "在计算机领域中，让计算机充当仲裁人存在哪些新问题？", ans: "1.复杂性导致通信双方可能怀疑仲裁计算机；2.仲裁费用问题，没人愿意承担额外开销；3.增加时延；4.容易成为系统瓶颈（需要增加数目但增加造价）；5.仲裁者成为攻击者的焦点；6.在具有仲裁协议中，仲裁角色由Trent担任。", keys: ["怀疑仲裁者", "费用开销", "时延", "系统瓶颈", "攻击焦点"]},
+            {q: "一个好的IDS必须具有哪些基本特征？", ans: "基本特征：1.先进检测和响应能力；2.不影响被保护系统运行；3.可连续不断正常运行；4.坚固自身安全性；5.良好可管理性；6.消耗资源少；7.可扩展性好；8.支持IP碎片/TCP流重组/状态检测；9.支持应用层协议解码；10.安装配置简单，能与其他产品集成。", keys: ["不影响正常运行", "连续运行", "自身安全性", "消耗资源少", "协议解码", "与其他产品集成"]},
+            {q: "基于证书的认证过程分为哪几个步骤？", ans: "步骤：1.生成、存储与发布：CA为用户生成证书，服务器存副本；2.用户发出登录请求：发送用户名和证书；3.服务器随机生成挑战值：验证有效性后生成挑战值返回；4.用户对挑战值签名：用私钥签名并回传；5.服务器返回响应消息：验证签名通过则成功。", keys: ["生成存储发布", "登录请求", "生成挑战值", "对挑战值签名", "返回结果"]},
+            {q: "试述信息安全基本目标和基本安全威胁的主要内容及其关系。", ans: "目标：保密性（防泄漏）、完整性（一致性）、可用性（防拒绝访问）、合法使用（防越权）。威胁：信息泄漏、完整性破坏、拒绝服务、非法使用。关系：两者是一一对应关系（如保密性对应信息泄漏，可用性对应拒绝服务）。", keys: ["保密性/信息泄漏", "完整性/一致性", "可用性/拒绝服务", "合法使用/非法使用", "一一对应关系"]},
+            {q: "对称加密可以提供认证功能，为什么还要使用分离的消息认证码？", ans: "6种情况：1.广播应用中只需一个接收者验证，必须明文+MAC；2.负载大时允许随机选择消息进行认证（不需解密全文）；3.程序认证只需完整性校验，不必运行时解密；4.一些应用不关心保密性只关心认证；5.分离认证可使层次结构更灵活；6.延长保护时间，解密后MAC仍可保护消息内容。", keys: ["广播应用", "负载大随机选择", "程序完整性校验", "不关心保密性", "灵活层次结构", "延长保护时间"]},
+            {q: "试述具有特殊功能的数字签名体制的特点及用途。", ans: "1.不可否认签名（需配合验证，防散布，用于版权）；2.防失败签名（强化安全性，防强算力敌手）；3.盲签名（签名者不知内容，用于匿名投票/电子货币）；4.群签名（代表群体签，可追溯，用于投标）；5.代理签名（授权他人签）；6.指定证实人签名（指定人负责证实）；7.一次性签名（只能签一个消息）。", keys: ["不可否认签名", "盲签名", "群签名", "代理签名", "一次性签名"]},
+            {q: "试述PKI能够提供的主要服务。", ans: "主要服务：1.认证服务（确认身份真伪）；2.数据完整性服务（确认未被修改）；3.数据保密性服务（采用数字信封机制）；4.不可否认服务（技术保证对行为认可）；5.公证服务（数据认证，证明有效性正确性）。", keys: ["认证服务", "完整性服务", "保密性服务", "不可否认服务", "公证服务"]},
+            {q: "试述硬件加密和软件加密各自的优缺点。", ans: "硬件加密优点：速度快（位串操作效率高）、安全性好（硬件封装防窜扰）、易于安装。软件加密优点：灵活、轻便、跨平台、可组合。软件加密缺点：速度慢、占用系统资源、易被移植、安全性差（易被逆向或内存窃取）。", keys: ["硬件: 速度快/安全性好", "软件: 灵活/跨平台", "软件缺点: 速度慢/安全性差"]},
+            {q: "试述动态包过滤防火墙的优缺点。", ans: "优点：1.性能影响极小；2.安全性优于静态过滤；3.状态感知能力；4.成本低。缺点：1.仅工作在网络层/传输层（检查IP/TCP头）；2.不检查负载，安全性较低；3.易受伪装IP欺骗；4.规则创建复杂；5.不遵循三步握手则有风险。", keys: ["状态感知", "性能影响小", "不检查净荷", "规则创建难", "IP欺骗风险"]},
+            {q: "试述MPLS VPN的优缺点。", ans: "优点：1.降低成本；2.资源利用率高；3.速度快；4.灵活性/扩展性好；5.安全性高；6.业务能力强；7.QoS保证；8.适用于城域网环境；MPLS VPN的缺点：技术本身有争议，没有采用加密机制。", keys: ["低成本", "高资源利用率", "QoS保证", "没有采用加密机制"]}
+        ];
+
+        let currentIndex = 0;
+
+        const dom = {
+            qTitle: document.getElementById('q-title'),
+            userInput: document.getElementById('user-input'),
+            inputZone: document.getElementById('input-zone'),
+            compareZone: document.getElementById('compare-zone'),
+            userAnsDisplay: document.getElementById('user-ans-display'),
+            refAnsDisplay: document.getElementById('ref-ans-display'),
+            progressVal: document.getElementById('progress-val'),
+            progressBar: document.getElementById('progress-bar'),
+            checklist: document.getElementById('keyword-checklist'),
+            jumpInput: document.getElementById('jump-input')
+        };
+
+        function loadQuestion(index) {
+            const data = essayData[index];
+            dom.qTitle.innerText = data.q;
+            dom.userInput.value = "";
+            dom.inputZone.classList.remove('hidden');
+            dom.compareZone.classList.add('hidden');
+            
+            dom.progressVal.innerText = `${index + 1} / ${essayData.length}`;
+            dom.progressBar.style.width = `${((index + 1) / essayData.length) * 100}%`;
+            document.getElementById('prev-btn').disabled = index === 0;
+            
+            dom.userInput.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderChecklist(keys) {
+            dom.checklist.innerHTML = '';
+            keys.forEach(key => {
+                const chip = document.createElement('div');
+                chip.className = "flex items-center gap-3 bg-slate-800 p-3 rounded-xl border border-slate-700 hover:border-indigo-500 transition-colors cursor-pointer group";
+                chip.innerHTML = `
+                    <div class="w-5 h-5 border-2 border-slate-600 rounded flex items-center justify-center group-hover:border-indigo-400 transition-all">
+                        <div class="w-2.5 h-2.5 bg-indigo-500 rounded-sm opacity-0 check-indicator transition-opacity"></div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-300">${key}</span>
+                `;
+                chip.onclick = () => {
+                    const indicator = chip.querySelector('.check-indicator');
+                    indicator.classList.toggle('opacity-0');
+                    chip.classList.toggle('border-indigo-500');
+                };
+                dom.checklist.appendChild(chip);
+            });
+        }
+
+        function highlightText(text, keys) {
+            let html = text;
+            const sortedKeys = [...keys].sort((a, b) => b.length - a.length);
+            sortedKeys.forEach(key => {
+                const regex = new RegExp(`(${key})`, 'g');
+                html = html.replace(regex, `<span class="keyword-highlight">$1</span>`);
+            });
+            // Auto structure for discussion
+            html = html.replace(/(\d)\./g, '<br><b class="text-indigo-600">$1.</b>')
+                       .replace(/优点：/g, '<br><b class="text-emerald-600">【优点】</b>')
+                       .replace(/缺点：/g, '<br><b class="text-rose-600">【缺点】</b>')
+                       .replace(/；/g, '；<br>');
+            return html;
+        }
+
+        function showCompare() {
+            const data = essayData[currentIndex];
+            dom.userAnsDisplay.innerText = dom.userInput.value || "（未输入任何内容）";
+            dom.refAnsDisplay.innerHTML = highlightText(data.ans, data.keys);
+            renderChecklist(data.keys);
+            
+            dom.inputZone.classList.add('hidden');
+            dom.compareZone.classList.remove('hidden');
+        }
+
+        // Logic
+        document.getElementById('submit-btn').onclick = showCompare;
+        document.getElementById('skip-btn').onclick = showCompare;
+        
+        document.getElementById('mastered-btn').onclick = () => {
+            if (currentIndex < essayData.length - 1) {
+                currentIndex++;
+                loadQuestion(currentIndex);
+            } else {
+                alert("卓越！你已经完成了全部 18 道论述大题的训练。这将是考场上的决胜点！");
+            }
+        };
+
+        document.getElementById('not-yet-btn').onclick = () => loadQuestion(currentIndex);
+        document.getElementById('prev-btn').onclick = () => { if(currentIndex > 0) { currentIndex--; loadQuestion(currentIndex); } };
+        document.getElementById('jump-btn').onclick = () => {
+            const val = parseInt(dom.jumpInput.value);
+            if (val >= 1 && val <= essayData.length) { currentIndex = val - 1; loadQuestion(currentIndex); dom.jumpInput.value = ""; }
+        };
+
+        // Initialize
+        loadQuestion(0);
+    </script>
+</body>
+</html>
